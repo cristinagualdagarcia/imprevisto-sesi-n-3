@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>EconoVida — Tarjetas de Evento · Misión 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: #FDF5F2; color: #1A2332; }
+
+.selector {
+  background: #F26522;
+  color: white;
+  padding: 14px 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.selector h2 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-right: 8px; }
+.btn-fam {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 2px solid white;
+  background: transparent;
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-fam.active, .btn-fam:hover { background: white; color: #F26522; }
+.btn-print {
+  margin-left: auto;
+  padding: 6px 20px;
+  border-radius: 20px;
+  border: none;
+  background: #FEE8D6;
+  color: #F26522;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-todas {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 2px solid #FEE8D6;
+  background: transparent;
+  color: #FEE8D6;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-todas:hover { background: #FEE8D6; color: #F26522; }
+
+/* TARJETA */
+.tarjeta-wrap {
+  display: none;
+  justify-content: center;
+  padding: 30px 20px;
+}
+.tarjeta-wrap.activa { display: flex; }
+.tarjeta-wrap.todas { display: flex; flex-wrap: wrap; gap: 24px; }
+
+.tarjeta {
+  width: 148mm;
+  min-height: 105mm;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(232,69,10,0.15);
+  overflow: hidden;
+  border: 2px solid #FEE8D6;
+  display: flex;
+  flex-direction: column;
+}
+
+/* CABECERA TARJETA */
+.t-header {
+  background: #F26522;
+  padding: 14px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.t-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: white;
+}
+.t-logo span { color: #FEE8D6; }
+.t-badge {
+  background: #FEE8D6;
+  color: #F26522;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* FAMILIA */
+.t-familia {
+  background: #FEE8D6;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.t-familia-emoji { font-size: 22px; }
+.t-familia-nombre {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: #F26522;
+}
+.t-familia-perfil {
+  font-size: 11px;
+  color: #C04A0A;
+  font-style: italic;
+}
+.t-margen {
+  margin-left: auto;
+  text-align: right;
+}
+.t-margen .label { font-size: 10px; color: #C04A0A; }
+.t-margen .valor { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: #F26522; }
+
+/* EVENTO */
+.t-evento {
+  padding: 16px 20px 10px;
+  flex: 1;
+}
+.t-evento-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.t-evento-titulo .icono {
+  width: 36px;
+  height: 36px;
+  background: #FEE8D6;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.t-evento-titulo h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1A2332;
+  line-height: 1.2;
+}
+.t-evento-desc {
+  font-size: 12px;
+  line-height: 1.6;
+  color: #444;
+  margin-bottom: 12px;
+}
+.t-coste {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #FADBD8;
+  border: 1.5px solid #C0392B;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: #C0392B;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.t-coste strong { font-family: 'Syne', sans-serif; font-size: 15px; }
+
+/* PREGUNTAS */
+.t-preguntas {
+  background: #F8F8F8;
+  border-top: 1.5px solid #FEE8D6;
+  padding: 12px 20px;
+}
+.t-preguntas .ptitulo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  color: #F26522;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.t-preguntas ol {
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.8;
+  color: #444;
+}
+.t-preguntas ol li { margin-bottom: 2px; }
+
+/* PUNTOS */
+.t-puntos {
+  background: #F26522;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: white;
+}
+.t-puntos .pts {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+/* FICHA RESPUESTA */
+.ficha-wrap {
+  display: none;
+  justify-content: center;
+  padding: 20px;
+}
+.ficha-wrap.activa { display: flex; }
+
+.ficha {
+  width: 148mm;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 24px rgba(232,69,10,0.15);
+  overflow: hidden;
+  border: 2px solid #FEE8D6;
+}
+.f-header {
+  background: #F26522;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.f-header h3 { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; color: white; }
+.f-header span { font-size: 11px; color: #FEE8D6; font-style: italic; }
+.f-datos {
+  background: #FEE8D6;
+  padding: 8px 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  font-size: 11px;
+}
+.f-campo { display: flex; align-items: center; gap: 6px; color: #C04A0A; font-weight: 600; }
+.f-linea { flex: 1; border-bottom: 1px solid #F26522; height: 16px; }
+.f-body { padding: 14px 20px; }
+.f-pregunta { margin-bottom: 12px; }
+.f-pregunta label {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  color: #F26522;
+  display: block;
+  margin-bottom: 4px;
+}
+.f-lineas .fl { border-bottom: 1px solid #DDD; height: 20px; margin-bottom: 4px; }
+.f-check { display: flex; gap: 16px; align-items: center; font-size: 12px; margin-top: 4px; }
+.f-check-opt { display: flex; align-items: center; gap: 6px; }
+.f-cuadro { width: 14px; height: 14px; border: 1.5px solid #F26522; border-radius: 3px; }
+.f-pie {
+  background: #F26522;
+  padding: 7px 20px;
+  font-size: 10px;
+  color: white;
+  font-style: italic;
+  display: flex;
+  justify-content: space-between;
+}
+
+@media print {
+  body { background: white; }
+  .selector { display: none !important; }
+  .tarjeta-wrap, .ficha-wrap { display: none !important; padding: 0; }
+  .tarjeta-wrap.activa, .ficha-wrap.activa { display: flex !important; }
+  .tarjeta-wrap.todas { display: flex !important; }
+  .tarjeta { box-shadow: none; page-break-inside: avoid; }
+  @page { margin: 10mm; size: A4; }
+}
+</style>
+</head>
+<body>
+
+<div class="selector">
+  <h2>🎴 Tarjetas de Evento — Misión 1</h2>
+  <button class="btn-fam active" onclick="ver('garcia', this)">Familia García</button>
+  <button class="btn-fam" onclick="ver('martin', this)">Familia Martín</button>
+  <button class="btn-fam" onclick="ver('ruiz', this)">Familia Ruiz</button>
+  <button class="btn-fam" onclick="ver('lopez', this)">Familia López</button>
+  <button class="btn-fam" onclick="ver('soto', this)">Familia Soto</button>
+  <button class="btn-fam" onclick="ver('ficha', this)">Ficha respuesta</button>
+  <button class="btn-todas" onclick="verTodas()">Ver todas</button>
+  <button class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
+</div>
+
+<!-- ═══ FAMILIA GARCÍA ═══ -->
+<div class="tarjeta-wrap activa" id="card-garcia">
+  <div class="tarjeta">
+    <div class="t-header">
+      <div class="t-logo">Econo<span>Vida</span></div>
+      <div class="t-badge">🎴 Tarjeta de Evento · Misión 1</div>
+    </div>
+    <div class="t-familia">
+      <div class="t-familia-emoji">👨‍👩‍👧</div>
+      <div>
+        <div class="t-familia-nombre">Familia García</div>
+        <div class="t-familia-perfil">Pareja con hija · 2 empleados · Ocaña</div>
+      </div>
+      <div class="t-margen">
+        <div class="label">Presupuesto libre</div>
+        <div class="valor">550 €</div>
+      </div>
+    </div>
+    <div class="t-evento">
+      <div class="t-evento-titulo">
+        <div class="icono">📱</div>
+        <h3>¡El móvil de la madre ha dejado de funcionar definitivamente!</h3>
+      </div>
+      <div class="t-evento-desc">
+        El móvil de la madre, que ya llevaba meses dando problemas, se ha estropeado por completo esta semana. Sin móvil no puede coordinarse con el trabajo ni estar localizable. La familia lleva meses ahorrando para cambiarlo, pero el mes ha traído más gastos de lo previsto: la hija necesita material escolar urgente (45€) y ha subido la factura de la luz (20€ extra).
+      </div>
+      <div class="t-coste">⚠️ Gasto inesperado adicional este mes: <strong>65 €</strong></div>
+      <div class="t-evento-desc">
+        El móvil nuevo más económico que han encontrado cuesta <strong>180€</strong>. ¿Pueden permitírselo este mes sin abandonar su objetivo de ahorro?
+      </div>
+    </div>
+    <div class="t-preguntas">
+      <div class="ptitulo">🧠 El equipo debe responder:</div>
+      <ol>
+        <li>¿Cuánto os queda de presupuesto libre después del gasto inesperado?</li>
+        <li>¿Podéis comprar el móvil este mes y seguir ahorrando 100€? ¿O hay que elegir?</li>
+        <li>Si no podéis hacer las dos cosas, ¿qué priorizáis y por qué?</li>
+      </ol>
+    </div>
+    <div class="t-puntos">
+      <span>EconoVida · Misión 1 · Sesión 3</span>
+      <span>Puntuación máxima: <span class="pts">20 pts</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FAMILIA MARTÍN ═══ -->
+<div class="tarjeta-wrap" id="card-martin">
+  <div class="tarjeta">
+    <div class="t-header">
+      <div class="t-logo">Econo<span>Vida</span></div>
+      <div class="t-badge">🎴 Tarjeta de Evento · Misión 1</div>
+    </div>
+    <div class="t-familia">
+      <div class="t-familia-emoji">👩‍👦</div>
+      <div>
+        <div class="t-familia-nombre">Familia Martín</div>
+        <div class="t-familia-perfil">Madre sola · Media jornada · Ocaña</div>
+      </div>
+      <div class="t-margen">
+        <div class="label">Presupuesto libre</div>
+        <div class="valor">180 €</div>
+      </div>
+    </div>
+    <div class="t-evento">
+      <div class="t-evento-titulo">
+        <div class="icono">🦷</div>
+        <h3>El hijo necesita ir al dentista con urgencia</h3>
+      </div>
+      <div class="t-evento-desc">
+        El hijo de 10 años lleva días con dolor de muelas. La madre lo ha llevado al médico y le han recomendado visitar al dentista cuanto antes. La seguridad social tiene lista de espera de dos meses. El dentista privado más económico de Ocaña cobra <strong>90€</strong> por la primera visita y el tratamiento básico.
+      </div>
+      <div class="t-coste">⚠️ Gasto urgente este mes: <strong>90 €</strong></div>
+      <div class="t-evento-desc">
+        La familia Martín tiene muy poco margen. Si paga al dentista, le quedan solo <strong>90€</strong> para cubrir todos los gastos variables del mes: alimentación, transporte y cualquier otro imprevisto.
+      </div>
+    </div>
+    <div class="t-preguntas">
+      <div class="ptitulo">🧠 El equipo debe responder:</div>
+      <ol>
+        <li>¿Qué hacéis con los 90€ que os quedan? ¿Cómo los repartís?</li>
+        <li>¿Hay algún gasto variable que podáis eliminar o reducir este mes?</li>
+        <li>¿Qué pasaría si el mes que viene aparece otro imprevisto similar?</li>
+      </ol>
+    </div>
+    <div class="t-puntos">
+      <span>EconoVida · Misión 1 · Sesión 3</span>
+      <span>Puntuación máxima: <span class="pts">20 pts</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FAMILIA RUIZ ═══ -->
+<div class="tarjeta-wrap" id="card-ruiz">
+  <div class="tarjeta">
+    <div class="t-header">
+      <div class="t-logo">Econo<span>Vida</span></div>
+      <div class="t-badge">🎴 Tarjeta de Evento · Misión 1</div>
+    </div>
+    <div class="t-familia">
+      <div class="t-familia-emoji">👴👵</div>
+      <div>
+        <div class="t-familia-nombre">Familia Ruiz</div>
+        <div class="t-familia-perfil">Pareja jubilada · Pensión · Ocaña</div>
+      </div>
+      <div class="t-margen">
+        <div class="label">Presupuesto libre</div>
+        <div class="valor">1.090 €</div>
+      </div>
+    </div>
+    <div class="t-evento">
+      <div class="t-evento-titulo">
+        <div class="icono">💊</div>
+        <h3>El médico receta un nuevo tratamiento mensual</h3>
+      </div>
+      <div class="t-evento-desc">
+        Tras una revisión médica, al abuelo le han recetado un nuevo medicamento que no está cubierto por la seguridad social. El coste mensual es de <strong>85€</strong>. Además, este mes su hijo adulto les ha pedido ayuda extra porque ha tenido un problema en el trabajo: necesita <strong>150€</strong> más de lo habitual.
+      </div>
+      <div class="t-coste">⚠️ Gastos adicionales este mes: <strong>235 €</strong></div>
+      <div class="t-evento-desc">
+        La familia Ruiz tiene margen económico, pero su reto es decidir cuánto pueden seguir ayudando a su hijo sin comprometer su propio fondo de emergencia para imprevistos de salud futuros.
+      </div>
+    </div>
+    <div class="t-preguntas">
+      <div class="ptitulo">🧠 El equipo debe responder:</div>
+      <ol>
+        <li>¿Dais los 150€ extra al hijo este mes? ¿Por qué sí o por qué no?</li>
+        <li>¿Cuánto os queda para el fondo de emergencia después de todos los gastos?</li>
+        <li>¿Cambiaríais algo de vuestros gastos variables para compensar?</li>
+      </ol>
+    </div>
+    <div class="t-puntos">
+      <span>EconoVida · Misión 1 · Sesión 3</span>
+      <span>Puntuación máxima: <span class="pts">20 pts</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FAMILIA LÓPEZ ═══ -->
+<div class="tarjeta-wrap" id="card-lopez">
+  <div class="tarjeta">
+    <div class="t-header">
+      <div class="t-logo">Econo<span>Vida</span></div>
+      <div class="t-badge">🎴 Tarjeta de Evento · Misión 1</div>
+    </div>
+    <div class="t-familia">
+      <div class="t-familia-emoji">👨‍👩‍👦‍👦</div>
+      <div>
+        <div class="t-familia-nombre">Familia López</div>
+        <div class="t-familia-perfil">Pareja con 2 hijos · Hijo mayor con NEAE · Ocaña</div>
+      </div>
+      <div class="t-margen">
+        <div class="label">Presupuesto libre</div>
+        <div class="valor">1.180 €</div>
+      </div>
+    </div>
+    <div class="t-evento">
+      <div class="t-evento-titulo">
+        <div class="icono">🔧</div>
+        <h3>La caldera de casa se ha averiado</h3>
+      </div>
+      <div class="t-evento-desc">
+        Con la llegada del frío, la caldera de la casa ha dejado de funcionar. El técnico ha confirmado que necesita una reparación urgente: <strong>320€</strong>. Sin caldera no hay agua caliente ni calefacción. No es opcional. Además, el colegio del hijo mayor ha comunicado que necesita material específico para su programa de apoyo: <strong>75€</strong>.
+      </div>
+      <div class="t-coste">⚠️ Gastos urgentes este mes: <strong>395 €</strong></div>
+      <div class="t-evento-desc">
+        La familia López tiene margen, pero estos gastos reducen significativamente lo que habían reservado para la reforma del baño. ¿Siguen adelante con su plan de ahorro o lo ajustan?
+      </div>
+    </div>
+    <div class="t-preguntas">
+      <div class="ptitulo">🧠 El equipo debe responder:</div>
+      <ol>
+        <li>¿Cuánto os queda para ahorro después de los gastos urgentes?</li>
+        <li>¿Mantenéis el apoyo educativo del hijo mayor sin recortes? Justificad.</li>
+        <li>¿Qué recortáis este mes para compensar los imprevistos?</li>
+      </ol>
+    </div>
+    <div class="t-puntos">
+      <span>EconoVida · Misión 1 · Sesión 3</span>
+      <span>Puntuación máxima: <span class="pts">20 pts</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FAMILIA SOTO ═══ -->
+<div class="tarjeta-wrap" id="card-soto">
+  <div class="tarjeta">
+    <div class="t-header">
+      <div class="t-logo">Econo<span>Vida</span></div>
+      <div class="t-badge">🎴 Tarjeta de Evento · Misión 1</div>
+    </div>
+    <div class="t-familia">
+      <div class="t-familia-emoji">🧑</div>
+      <div>
+        <div class="t-familia-nombre">Familia Soto</div>
+        <div class="t-familia-perfil">Joven independiente · Primer trabajo · Ocaña</div>
+      </div>
+      <div class="t-margen">
+        <div class="label">Presupuesto libre</div>
+        <div class="valor">280 €</div>
+      </div>
+    </div>
+    <div class="t-evento">
+      <div class="t-evento-titulo">
+        <div class="icono">🚲</div>
+        <h3>La bici, su único transporte alternativo, se ha roto</h3>
+      </div>
+      <div class="t-evento-desc">
+        La bicicleta con la que se desplaza al trabajo cuando no puede coger el autobús se ha roto. La reparación cuesta <strong>60€</strong>. Además, un compañero de piso le ha comunicado que se marcha el mes que viene, lo que significa que tendrá que asumir una parte mayor del alquiler: <strong>80€ más al mes</strong> a partir del próximo mes.
+      </div>
+      <div class="t-coste">⚠️ Gasto inmediato este mes: <strong>60 €</strong> + previsión futura de 80€/mes</div>
+      <div class="t-evento-desc">
+        La Familia Soto tiene el margen más ajustado de todas. Su reto de ahorrar 150€ este mes está en serio peligro. ¿Qué hace?
+      </div>
+    </div>
+    <div class="t-preguntas">
+      <div class="ptitulo">🧠 El equipo debe responder:</div>
+      <ol>
+        <li>¿Reparáis la bici este mes? ¿Cómo afecta eso al objetivo de ahorro?</li>
+        <li>¿Qué podéis recortar para compensar los 60€ de la reparación?</li>
+        <li>¿Cómo prepararíais el presupuesto del mes que viene sabiendo que el alquiler sube?</li>
+      </ol>
+    </div>
+    <div class="t-puntos">
+      <span>EconoVida · Misión 1 · Sesión 3</span>
+      <span>Puntuación máxima: <span class="pts">20 pts</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FICHA RESPUESTA ═══ -->
+<div class="ficha-wrap" id="card-ficha">
+  <div class="ficha">
+    <div class="f-header">
+      <h3>📝 Ficha de respuesta — Misión 1: El imprevisto</h3>
+      <span>EconoVida · Sesión 3</span>
+    </div>
+    <div class="f-datos">
+      <div class="f-campo">Familia: <div class="f-linea"></div></div>
+      <div class="f-campo">Equipo: <div class="f-linea"></div></div>
+      <div class="f-campo">Portavoz: <div class="f-linea"></div></div>
+      <div class="f-campo">Fecha: <div class="f-linea"></div></div>
+    </div>
+    <div class="f-body">
+      <div class="f-pregunta">
+        <label>1. ¿Cuál es el imprevisto que ha recibido vuestra familia?</label>
+        <div class="f-lineas"><div class="fl"></div><div class="fl"></div></div>
+      </div>
+      <div class="f-pregunta">
+        <label>2. ¿Cuánto os queda de presupuesto libre después del imprevisto?</label>
+        <div class="f-lineas"><div class="fl"></div></div>
+      </div>
+      <div class="f-pregunta">
+        <label>3. ¿Qué decisión ha tomado el equipo? Explicadla con argumentos económicos</label>
+        <div class="f-lineas"><div class="fl"></div><div class="fl"></div><div class="fl"></div></div>
+      </div>
+      <div class="f-pregunta">
+        <label>4. ¿Qué gasto habéis recortado o eliminado para compensar? ¿Por qué?</label>
+        <div class="f-lineas"><div class="fl"></div><div class="fl"></div></div>
+      </div>
+      <div class="f-pregunta">
+        <label>5. ¿Habéis podido cumplir el reto de vuestra familia este mes?</label>
+        <div class="f-check">
+          <div class="f-check-opt"><div class="f-cuadro"></div><span>Sí, lo hemos cumplido</span></div>
+          <div class="f-check-opt"><div class="f-cuadro"></div><span>No ha sido posible este mes</span></div>
+          <div class="f-check-opt"><div class="f-cuadro"></div><span>Parcialmente</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="f-pie">
+      <span>EconoVida · Misión 1 · Sesión 3 — Ficha de respuesta del equipo</span>
+      <span>TFM — Cristina Gualda García · VIU 2025/26</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function ver(id, btn) {
+  document.querySelectorAll('.tarjeta-wrap, .ficha-wrap').forEach(el => {
+    el.classList.remove('activa', 'todas');
+  });
+  document.querySelectorAll('.btn-fam').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById('card-' + id);
+  target.classList.add('activa');
+  btn.classList.add('active');
+}
+
+function verTodas() {
+  document.querySelectorAll('.tarjeta-wrap, .ficha-wrap').forEach(el => {
+    el.classList.remove('activa', 'todas');
+  });
+  document.querySelectorAll('.btn-fam').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tarjeta-wrap').forEach(el => el.classList.add('todas'));
+}
+</script>
+</body>
+</html>
